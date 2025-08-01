@@ -14,7 +14,7 @@ import type { DropResult } from "@hello-pangea/dnd";
 
 import users from "../assets/fake_data.json";
 
-import "./BasicTable.css";
+import "./UsersTable.css";
 
 export type Person = {
   id: string;

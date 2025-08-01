@@ -4,6 +4,7 @@ import {
   getCoreRowModel,
   flexRender,
   getSortedRowModel,
+  getFilteredRowModel,
   getPaginationRowModel,
 } from "@tanstack/react-table";
 import type { SortingState, ColumnDef } from "@tanstack/react-table";
@@ -73,6 +74,8 @@ export function BasicTable() {
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageSize } },
+    getFilteredRowModel: getFilteredRowModel(),
+    globalFilterFn: "includesString",
   });
 
   function handleDragEnd(result: DropResult) {
@@ -88,6 +91,26 @@ export function BasicTable() {
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          marginBottom: 12,
+        }}
+      >
+        <input
+          type="text"
+          placeholder="Search by name..."
+          value={table.getState().globalFilter}
+          onChange={(e) => table.setGlobalFilter(String(e.target.value))}
+          style={{
+            padding: 8,
+            borderRadius: 4,
+            border: "1px solid #ccc",
+            minWidth: 200,
+          }}
+        />
+      </div>
       <div className="table-container">
         <table>
           <thead>

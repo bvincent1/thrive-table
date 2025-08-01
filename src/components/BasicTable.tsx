@@ -117,8 +117,6 @@ export function BasicTable() {
                   <th
                     key={header.id}
                     style={{
-                      border: "1px solid #ccc",
-                      padding: "8px",
                       cursor: canSort ? "pointer" : undefined,
                       userSelect: "none",
                     }}
@@ -176,10 +174,7 @@ export function BasicTable() {
                         ☰
                       </td>
                       {row.getVisibleCells().map((cell) => (
-                        <td
-                          key={cell.id}
-                          style={{ border: "1px solid #ccc", padding: "8px" }}
-                        >
+                        <td key={cell.id}>
                           {flexRender(
                             cell.column.columnDef.cell,
                             cell.getContext()

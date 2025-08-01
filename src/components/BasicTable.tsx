@@ -85,94 +85,99 @@ export function BasicTable() {
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <table>
-        <thead>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              <th style={{ border: "1px solid #ccc", padding: "8px" }}></th>
-              {headerGroup.headers.map((header) => {
-                const canSort = header.column.getCanSort();
-                const sortDir = header.column.getIsSorted();
-                return (
-                  <th
-                    key={header.id}
-                    style={{
-                      cursor: canSort ? "pointer" : undefined,
-                      userSelect: "none",
-                    }}
-                    onClick={
-                      canSort
-                        ? header.column.getToggleSortingHandler()
-                        : undefined
-                    }
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                    {canSort && (
-                      <span style={{ marginLeft: 4 }}>
-                        {sortDir === "asc"
-                          ? "▲"
-                          : sortDir === "desc"
-                            ? "▼"
-                            : ""}
-                      </span>
-                    )}
-                  </th>
-                );
-              })}
-            </tr>
-          ))}
-        </thead>
-        <Droppable droppableId="table-body" direction="vertical">
-          {(provided) => (
-            <tbody ref={provided.innerRef} {...provided.droppableProps}>
-              {table.getRowModel().rows.map((row, idx) => (
-                <Draggable
-                  isDragDisabled={sorting.length > 0}
-                  key={row.id}
-                  draggableId={row.id}
-                  index={idx}
-                >
-                  {(provided, snapshot) => (
-                    <tr
-                      ref={provided.innerRef}
-                      {...provided.draggableProps}
+      <div className="table-container">
+        <table>
+          <thead>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                <th style={{ border: "1px solid #ccc", padding: "8px" }}></th>
+                {headerGroup.headers.map((header) => {
+                  const canSort = header.column.getCanSort();
+                  const sortDir = header.column.getIsSorted();
+                  return (
+                    <th
+                      key={header.id}
                       style={{
-                        ...provided.draggableProps.style,
-                        background: snapshot.isDragging ? "#e0f7fa" : undefined,
+                        cursor: canSort ? "pointer" : undefined,
+                        userSelect: "none",
                       }}
+                      onClick={
+                        canSort
+                          ? header.column.getToggleSortingHandler()
+                          : undefined
+                      }
                     >
-                      <td
-                        {...provided.dragHandleProps}
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                      {canSort && (
+                        <span style={{ marginLeft: 4 }}>
+                          {sortDir === "asc"
+                            ? "▲"
+                            : sortDir === "desc"
+                              ? "▼"
+                              : ""}
+                        </span>
+                      )}
+                    </th>
+                  );
+                })}
+              </tr>
+            ))}
+          </thead>
+          <Droppable droppableId="table-body" direction="vertical">
+            {(provided) => (
+              <tbody ref={provided.innerRef} {...provided.droppableProps}>
+                {table.getRowModel().rows.map((row, idx) => (
+                  <Draggable
+                    isDragDisabled={sorting.length > 0}
+                    key={row.id}
+                    draggableId={row.id}
+                    index={idx}
+                  >
+                    {(provided, snapshot) => (
+                      <tr
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
                         style={{
-                          cursor: sorting.length === 0 ? "grab" : "not-allowed",
-                          border: "1px solid #ccc",
-                          padding: "8px",
+                          ...provided.draggableProps.style,
+                          background: snapshot.isDragging
+                            ? "#e0f7fa"
+                            : undefined,
                         }}
                       >
-                        ☰
-                      </td>
-                      {row.getVisibleCells().map((cell) => (
-                        <td key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
+                        <td
+                          {...provided.dragHandleProps}
+                          style={{
+                            cursor:
+                              sorting.length === 0 ? "grab" : "not-allowed",
+                            border: "1px solid #ccc",
+                            padding: "8px",
+                          }}
+                        >
+                          ☰
                         </td>
-                      ))}
-                    </tr>
-                  )}
-                </Draggable>
-              ))}
-              {provided.placeholder}
-            </tbody>
-          )}
-        </Droppable>
-      </table>
+                        {row.getVisibleCells().map((cell) => (
+                          <td key={cell.id}>
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    )}
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </tbody>
+            )}
+          </Droppable>
+        </table>
+      </div>
     </DragDropContext>
   );
 }

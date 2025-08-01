@@ -1,22 +1,19 @@
-import moment from "moment";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import type { DropResult } from "@hello-pangea/dnd";
 import { flexRender } from "@tanstack/react-table";
-
-import users from "../assets/fake_data.json";
 
 import "./UsersTable.css";
 import type { User } from "../libs/types";
 import useUsersTable from "../hooks/usersTableHook";
 
-const initialData: User[] = users.map((u) => ({
-  ...u,
-  registered: moment(u.registered).toDate(),
-}));
+interface UsersTableProps {
+  users: User[];
+}
 
-export function BasicTable() {
+function UsersTable(props: UsersTableProps) {
+  const { users } = props;
   const { table, setTableData, sorting } = useUsersTable({
-    initialData,
+    initialData: users,
   });
 
   const _handleDragEnd = (result: DropResult) => {
@@ -24,7 +21,7 @@ export function BasicTable() {
     const srcIdx = result.source.index;
     const destIdx = result.destination.index;
     if (srcIdx === destIdx) return;
-    const updated = Array.from(initialData);
+    const updated = Array.from(users);
     const [removed] = updated.splice(srcIdx, 1);
     updated.splice(destIdx, 0, removed);
     setTableData(updated);
@@ -186,3 +183,5 @@ export function BasicTable() {
     </DragDropContext>
   );
 }
+
+export default UsersTable;

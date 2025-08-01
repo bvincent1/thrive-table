@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -5,6 +6,8 @@ import {
 } from "@tanstack/react-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import moment from "moment";
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import type { DropResult } from "@hello-pangea/dnd";
 
 export type Person = {
   id: string;
@@ -15,7 +18,7 @@ export type Person = {
   registered: Date;
 };
 
-const data: Person[] = [
+const initialData: Person[] = [
   {
     id: "123",
     firstName: "Alice",
@@ -62,47 +65,79 @@ const columns: ColumnDef<Person>[] = [
 ];
 
 export function BasicTable() {
+  const [data, setData] = useState<Person[]>(initialData);
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
 
+  function handleDragEnd(result: DropResult) {
+    if (!result.destination) return;
+    const srcIdx = result.source.index;
+    const destIdx = result.destination.index;
+    if (srcIdx === destIdx) return;
+    const updated = Array.from(data);
+    const [removed] = updated.splice(srcIdx, 1);
+    updated.splice(destIdx, 0, removed);
+    setData(updated);
+  }
+
   return (
-    <table style={{ borderCollapse: "collapse", width: "100%" }}>
-      <thead>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <tr key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <th
-                key={header.id}
-                style={{ border: "1px solid #ccc", padding: "8px" }}
-              >
-                {header.isPlaceholder
-                  ? null
-                  : flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
-              </th>
-            ))}
-          </tr>
-        ))}
-      </thead>
-      <tbody>
-        {table.getRowModel().rows.map((row) => (
-          <tr key={row.id}>
-            {row.getVisibleCells().map((cell) => (
-              <td
-                key={cell.id}
-                style={{ border: "1px solid #ccc", padding: "8px" }}
-              >
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <DragDropContext onDragEnd={handleDragEnd}>
+      <table style={{ borderCollapse: "collapse", width: "100%" }}>
+        <thead>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <tr key={headerGroup.id}>
+              <th style={{ border: "1px solid #ccc", padding: "8px" }}></th>
+              {headerGroup.headers.map((header) => (
+                <th
+                  key={header.id}
+                  style={{ border: "1px solid #ccc", padding: "8px" }}
+                >
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
+                </th>
+              ))}
+            </tr>
+          ))}
+        </thead>
+        <Droppable droppableId="table-body" direction="vertical">
+          {(provided) => (
+            <tbody ref={provided.innerRef} {...provided.droppableProps}>
+              {table.getRowModel().rows.map((row, idx) => (
+                <Draggable key={row.id} draggableId={row.id} index={idx}>
+                  {(provided, snapshot) => (
+                    <tr
+                      ref={provided.innerRef}
+                      {...provided.draggableProps}
+                      style={{
+                        ...provided.draggableProps.style,
+                        background: snapshot.isDragging ? '#e0f7fa' : undefined,
+                      }}
+                    >
+                      <td {...provided.dragHandleProps} style={{ cursor: 'grab', border: "1px solid #ccc", padding: "8px" }}>☰</td>
+                      {row.getVisibleCells().map((cell) => (
+                        <td
+                          key={cell.id}
+                          style={{ border: "1px solid #ccc", padding: "8px" }}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      ))}
+                    </tr>
+                  )}
+                </Draggable>
+              ))}
+              {provided.placeholder}
+            </tbody>
+          )}
+        </Droppable>
+      </table>
+    </DragDropContext>
   );
 }

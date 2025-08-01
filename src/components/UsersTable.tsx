@@ -2,9 +2,10 @@ import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import type { DropResult } from "@hello-pangea/dnd";
 import { flexRender } from "@tanstack/react-table";
 
-import "./UsersTable.css";
 import type { User } from "../libs/types";
 import useUsersTable from "../hooks/usersTableHook";
+
+import "./UsersTable.css";
 
 interface UsersTableProps {
   users: User[];

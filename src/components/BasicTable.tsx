@@ -11,6 +11,8 @@ import moment from "moment";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import type { DropResult } from "@hello-pangea/dnd";
 
+import users from "../assets/fake_data.json";
+
 import "./BasicTable.css";
 
 export type Person = {
@@ -22,32 +24,10 @@ export type Person = {
   registered: Date;
 };
 
-const initialData: Person[] = [
-  {
-    id: "123",
-    firstName: "Alice",
-    lastName: "Smith",
-    email: "as@test.ca",
-    city: "calgary",
-    registered: moment().subtract(5, "days").toDate(),
-  },
-  {
-    id: "1234",
-    firstName: "Bob",
-    lastName: "Smith",
-    email: "bs@test.ca",
-    city: "calgary",
-    registered: moment().subtract(12, "days").toDate(),
-  },
-  {
-    id: "1235",
-    firstName: "Eve",
-    lastName: "Alice",
-    email: "ea@test.ca",
-    city: "lethbridge",
-    registered: moment().subtract(30, "days").toDate(),
-  },
-];
+const initialData: Person[] = users.map((u) => ({
+  ...u,
+  registered: moment(u.registered).toDate(),
+}));
 
 const columns: ColumnDef<Person>[] = [
   {
@@ -151,7 +131,12 @@ export function BasicTable() {
           {(provided) => (
             <tbody ref={provided.innerRef} {...provided.droppableProps}>
               {table.getRowModel().rows.map((row, idx) => (
-                <Draggable key={row.id} draggableId={row.id} index={idx}>
+                <Draggable
+                  isDragDisabled={sorting.length > 0}
+                  key={row.id}
+                  draggableId={row.id}
+                  index={idx}
+                >
                   {(provided, snapshot) => (
                     <tr
                       ref={provided.innerRef}
@@ -162,9 +147,7 @@ export function BasicTable() {
                       }}
                     >
                       <td
-                        {...(sorting.length === 0
-                          ? provided.dragHandleProps
-                          : undefined)}
+                        {...provided.dragHandleProps}
                         style={{
                           cursor: sorting.length === 0 ? "grab" : "not-allowed",
                           border: "1px solid #ccc",

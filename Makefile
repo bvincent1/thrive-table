@@ -23,3 +23,7 @@ tests: ## run the unit tests
 dev: ## run dev server
 	@yarn dev
 .PHONY: dev
+
+fake: ## generate fake users
+	@node ./scripts/fake_users.cjs
+.PHONY: fake

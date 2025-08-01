@@ -4,9 +4,9 @@ import {
   getCoreRowModel,
   flexRender,
   getSortedRowModel,
-  type SortingState,
+  getPaginationRowModel,
 } from "@tanstack/react-table";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { SortingState, ColumnDef } from "@tanstack/react-table";
 import moment from "moment";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import type { DropResult } from "@hello-pangea/dnd";
@@ -63,6 +63,7 @@ const columns: ColumnDef<Person>[] = [
 export function BasicTable() {
   const [data, setData] = useState<Person[]>(initialData);
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [pageSize] = useState(20);
   const table = useReactTable({
     data,
     columns,
@@ -70,6 +71,8 @@ export function BasicTable() {
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageSize } },
   });
 
   function handleDragEnd(result: DropResult) {
@@ -177,6 +180,44 @@ export function BasicTable() {
             )}
           </Droppable>
         </table>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          gap: 8,
+          margin: "16px 0",
+        }}
+      >
+        <button
+          onClick={() => table.setPageIndex(0)}
+          disabled={!table.getCanPreviousPage()}
+        >
+          &laquo; First
+        </button>
+        <button
+          onClick={() => table.previousPage()}
+          disabled={!table.getCanPreviousPage()}
+        >
+          &lsaquo; Prev
+        </button>
+        <span style={{ minWidth: 80, textAlign: "center" }}>
+          Page {table.getState().pagination.pageIndex + 1} of{" "}
+          {table.getPageCount()}
+        </span>
+        <button
+          onClick={() => table.nextPage()}
+          disabled={!table.getCanNextPage()}
+        >
+          Next &rsaquo;
+        </button>
+        <button
+          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+          disabled={!table.getCanNextPage()}
+        >
+          Last &raquo;
+        </button>
       </div>
     </DragDropContext>
   );

@@ -11,6 +11,8 @@ import moment from "moment";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import type { DropResult } from "@hello-pangea/dnd";
 
+import "./BasicTable.css";
+
 export type Person = {
   id: string;
   firstName: string;
@@ -103,7 +105,7 @@ export function BasicTable() {
 
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
-      <table style={{ borderCollapse: "collapse", width: "100%" }}>
+      <table>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>

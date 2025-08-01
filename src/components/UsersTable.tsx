@@ -1,96 +1,37 @@
-import { useState } from "react";
-import {
-  useReactTable,
-  getCoreRowModel,
-  flexRender,
-  getSortedRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-} from "@tanstack/react-table";
-import type { SortingState, ColumnDef } from "@tanstack/react-table";
 import moment from "moment";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import type { DropResult } from "@hello-pangea/dnd";
+import { flexRender } from "@tanstack/react-table";
 
 import users from "../assets/fake_data.json";
 
 import "./UsersTable.css";
+import type { User } from "../libs/types";
+import useUsersTable from "../hooks/usersTableHook";
 
-export type Person = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  city: string;
-  registered: Date;
-};
-
-const initialData: Person[] = users.map((u) => ({
+const initialData: User[] = users.map((u) => ({
   ...u,
   registered: moment(u.registered).toDate(),
 }));
 
-const columns: ColumnDef<Person>[] = [
-  {
-    header: "Full Name",
-    cell: ({ row }) => `${row.original.firstName} ${row.original.lastName}`,
-    accessorFn: (row) => `${row.firstName} ${row.lastName}`,
-    enableSorting: true,
-  },
-  {
-    header: "Email",
-    accessorKey: "email",
-    enableSorting: true,
-  },
-  {
-    header: "City",
-    accessorKey: "city",
-    enableSorting: true,
-  },
-  {
-    header: "Days Registered",
-    cell: ({ row }) => moment().diff(moment(row.original.registered), "days"),
-    accessorFn: (row) => row.registered,
-    enableSorting: true,
-    sortingFn: (rowA, rowB) => {
-      // Sort by date ascending/descending
-      const a = rowA.original.registered.getTime();
-      const b = rowB.original.registered.getTime();
-      return a === b ? 0 : a > b ? 1 : -1;
-    },
-  },
-];
-
 export function BasicTable() {
-  const [data, setData] = useState<Person[]>(initialData);
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [pageSize] = useState(20);
-  const table = useReactTable({
-    data,
-    columns,
-    state: { sorting },
-    onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize } },
-    getFilteredRowModel: getFilteredRowModel(),
-    globalFilterFn: "includesString",
+  const { table, setTableData, sorting } = useUsersTable({
+    initialData,
   });
 
-  function handleDragEnd(result: DropResult) {
+  const _handleDragEnd = (result: DropResult) => {
     if (!result.destination) return;
     const srcIdx = result.source.index;
     const destIdx = result.destination.index;
     if (srcIdx === destIdx) return;
-    const updated = Array.from(data);
+    const updated = Array.from(initialData);
     const [removed] = updated.splice(srcIdx, 1);
     updated.splice(destIdx, 0, removed);
-    setData(updated);
-  }
+    setTableData(updated);
+  };
 
   return (
-    <DragDropContext onDragEnd={handleDragEnd}>
+    <DragDropContext onDragEnd={_handleDragEnd}>
       <div
         style={{
           display: "flex",

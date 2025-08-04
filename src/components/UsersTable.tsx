@@ -33,13 +33,40 @@ function UsersTable(props: UsersTableProps) {
       <div
         style={{
           display: "flex",
-          justifyContent: "flex-end",
+          justifyContent: "space-between",
+          alignItems: "center",
           marginBottom: 12,
         }}
       >
+        {/* Column visibility toggles */}
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {table.getAllLeafColumns().map((column) => (
+            <label
+              key={column.id}
+              style={{
+                fontSize: 13,
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={column.getIsVisible()}
+                disabled={
+                  table.getVisibleFlatColumns().length === 1 &&
+                  column.getIsVisible()
+                }
+                onChange={() => column.toggleVisibility()}
+              />
+              {column.columnDef.header as string}
+            </label>
+          ))}
+        </div>
+        {/* Search input */}
         <input
           type="text"
-          placeholder="Search by name..."
+          placeholder="Search all columns..."
           value={table.getState().globalFilter}
           onChange={(e) => table.setGlobalFilter(String(e.target.value))}
           style={{

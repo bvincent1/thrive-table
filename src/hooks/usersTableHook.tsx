@@ -13,6 +13,21 @@ import type { User } from "../libs/types";
 
 const columns: ColumnDef<User>[] = [
   {
+    header: "Id",
+    accessorKey: "id",
+    enableSorting: true,
+  },
+  {
+    header: "First name",
+    accessorKey: "firstName",
+    enableSorting: true,
+  },
+  {
+    header: "Last name",
+    accessorKey: "lastName",
+    enableSorting: true,
+  },
+  {
     header: "Full Name",
     cell: ({ row }) => `${row.original.firstName} ${row.original.lastName}`,
     accessorFn: (row) => `${row.firstName} ${row.lastName}`,
@@ -26,6 +41,12 @@ const columns: ColumnDef<User>[] = [
   {
     header: "City",
     accessorKey: "city",
+    enableSorting: true,
+  },
+  {
+    header: "Registration Date",
+    accessorKey: "registered",
+    accessorFn: (row) => moment(row.registered).format(),
     enableSorting: true,
   },
   {
@@ -57,9 +78,14 @@ function useUsersTable({ initialData }: { initialData: User[] }) {
     initialState: { pagination: { pageSize } },
     getFilteredRowModel: getFilteredRowModel(),
     globalFilterFn: "includesString",
+    enableHiding: true,
   });
 
-  return { table, setTableData: setData, sorting };
+  return {
+    table,
+    setTableData: setData,
+    sorting,
+  };
 }
 
 export default useUsersTable;

@@ -3,6 +3,10 @@ const faker = require("@faker-js/faker").faker;
 const process = require("process");
 const path = require("path");
 
+const orgs = Array(10)
+  .fill(null)
+  .map(() => faker.company.name());
+
 const users = [];
 for (let i = 1; i <= 1000; i++) {
   users.push({
@@ -14,6 +18,7 @@ for (let i = 1; i <= 1000; i++) {
     registered: faker.date
       .between({ from: "2022-01-01", to: "2025-08-01" })
       .toISOString(),
+    organization: faker.helpers.arrayElement(orgs),
   });
 }
 

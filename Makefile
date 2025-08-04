@@ -27,3 +27,14 @@ dev: ## run dev server
 fake: ## generate fake users
 	@node ./scripts/fake_users.cjs
 .PHONY: fake
+
+clean: $(wildcard ./dist) ## clean old builds
+	@rm -rf dist
+
+build: clean ## build app for static deployment
+	@yarn vite build
+.PHONY: build
+
+deploy: build ## deploy build to s3 bucket specified in [.env file](./.env)
+	@aws s3 sync ./dist/ $(TARGET_ENV)
+.PHONY: deploy

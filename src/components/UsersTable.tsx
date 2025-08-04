@@ -79,6 +79,7 @@ function UsersTable(props: UsersTableProps) {
       </div>
       <div className="table-container">
         <table>
+          {/* Table headers */}
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -123,6 +124,7 @@ function UsersTable(props: UsersTableProps) {
           <Droppable droppableId="table-body" direction="vertical">
             {(provided) => (
               <tbody ref={provided.innerRef} {...provided.droppableProps}>
+                {/* Table body */}
                 {table.getRowModel().rows.map((row, idx) => (
                   <Draggable
                     isDragDisabled={sorting.length > 0}
@@ -170,6 +172,7 @@ function UsersTable(props: UsersTableProps) {
           </Droppable>
         </table>
       </div>
+      {/* Paging buttons */}
       <div
         style={{
           display: "flex",
